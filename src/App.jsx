@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import photo from "../public/DSC01971.JPG";
 import "./index.css";
 
 const profile = {
-  name: "Mouni",
+  name: "Aarthi",
   intro:
     "B.Tech IT graduate from Melur, Madurai. I build web apps with React and Node.js, and I work on AI/ML projects with Python.",
   about:
@@ -58,9 +58,10 @@ function Section({ id, title, children }) {
   );
 }
 
-function InfoCard({ when, title, desc }) {
+function InfoCard({ when, title, desc, className = "", mark }) {
   return (
-    <div className="card">
+    <div className={`card info-card ${className}`}>
+      {mark && <span className="info-mark" aria-hidden="true">{mark}</span>}
       <span className="when">{when}</span>
       <h3>{title}</h3>
       <p className="flat">{desc}</p>
@@ -70,6 +71,25 @@ function InfoCard({ when, title, desc }) {
 
 export default function App() {
   const [dark, setDark] = useState(false);
+  const [activeSection, setActiveSection] = useState("home");
+
+  useEffect(() => {
+    const sectionIds = ["home", "about", "skills", "projects", "experience", "education"];
+    const updateActiveSection = () => {
+      let currentSection = "home";
+      sectionIds.forEach((id) => {
+        const section = document.getElementById(id);
+        if (section && section.getBoundingClientRect().top <= 150) {
+          currentSection = id;
+        }
+      });
+      setActiveSection(currentSection);
+    };
+
+    updateActiveSection();
+    window.addEventListener("scroll", updateActiveSection, { passive: true });
+    return () => window.removeEventListener("scroll", updateActiveSection);
+  }, []);
 
   const toggleTheme = () => {
     const next = !dark;
@@ -79,21 +99,38 @@ export default function App() {
 
   return (
     <>
-      <nav>
-        <b>{profile.name}</b>
-        <div>
-          <a href="#about">About</a>
-          <a href="#skills">Skills</a>
-          <a href="#projects">Projects</a>
-          <a href="#experience">Experience</a>
-          <a href="#education">Education</a>
-          <button className="t" onClick={toggleTheme}>◐</button>
+      <nav className="site-nav" aria-label="Main navigation">
+        <a className="nav-brand" href="#home" aria-label={`${profile.name} - home`}>
+          <span className="brand-mark">A</span>
+          <span>{profile.name}<small>PORTFOLIO</small></span>
+        </a>
+        <div className="nav-links">
+          {[
+            ["home", "Home"],
+            ["about", "About"],
+            ["skills", "Skills"],
+            ["projects", "Projects"],
+            ["experience", "Experience"],
+            ["education", "Education"],
+          ].map(([id, label]) => (
+            <a
+              key={id}
+              className={activeSection === id ? "active" : undefined}
+              href={`#${id}`}
+              aria-current={activeSection === id ? "location" : undefined}
+              onClick={() => setActiveSection(id)}
+            >
+              {label}
+            </a>
+          ))}
+          <button className="t" onClick={toggleTheme} aria-label="Toggle color theme">◐</button>
         </div>
       </nav>
 
       <main>
-        <section className="hero">
+        <section className="hero" id="home">
           <div className="hero-text">
+            <div className="hero-kicker"><span></span> Available for opportunities</div>
             <h1>Hi, I'm <span>{profile.name}</span></h1>
             <p>{profile.intro}</p>
             <a className="btn" href="#projects">View Projects</a>
@@ -108,10 +145,15 @@ export default function App() {
 
         <Section id="skills" title="Skills">
           <div className="grid">
-            {Object.entries(skills).map(([group, items]) => (
-              <div className="card" key={group}>
-                <h3>{group}</h3>
-                {items.map((s) => <span className="tag" key={s}>{s}</span>)}
+            {Object.entries(skills).map(([group, items], index) => (
+              <div className="card skill-card" key={group}>
+                <div className="skill-card-heading">
+                  <span className="skill-count">{String(index + 1).padStart(2, "0")}</span>
+                  <h3>{group}</h3>
+                </div>
+                <div className="skill-items">
+                  {items.map((s) => <span className="tag" key={s}>{s}</span>)}
+                </div>
               </div>
             ))}
           </div>
@@ -119,29 +161,83 @@ export default function App() {
 
         <Section id="projects" title="Projects">
           <div className="grid">
-            {projects.map((p) => (
-              <div className="card" key={p.name}>
-                <span className="when">{p.type}</span>
+            {projects.map((p, index) => (
+              <div className="card project-card" key={p.name}>
+                <div className="project-topline">
+                  <span className="when">{p.type}</span>
+                  <span className="project-number">{String(index + 1).padStart(2, "0")}</span>
+                </div>
                 <h3>{p.name}</h3>
                 <p>{p.desc}</p>
-                {p.tags.map((t) => <span className="tag" key={t}>{t}</span>)}
+                <div className="project-tags">
+                  {p.tags.map((t) => <span className="tag" key={t}>{t}</span>)}
+                </div>
               </div>
             ))}
           </div>
         </Section>
 
         <Section id="experience" title="Experience">
-          {experience.map((e) => <InfoCard key={e.title} {...e} />)}
+          <div className="experience-list">
+            {experience.map((e) => <InfoCard key={e.title} {...e} className="experience-card" />)}
+          </div>
         </Section>
 
         <Section id="education" title="Education">
           <div className="grid">
-            {education.map((e) => <InfoCard key={e.title} {...e} />)}
+            {education.map((e, index) => (
+              <InfoCard
+                key={e.title}
+                {...e}
+                className="education-card"
+                mark={String(index + 1).padStart(2, "0")}
+              />
+            ))}
           </div>
         </Section>
       </main>
 
-      <footer>© 2026 {profile.name} · Built with React</footer>
+      <footer className="site-footer">
+        <div className="footer-inner">
+          <div className="footer-heading">
+            <span>ONE LAST THING</span>
+            <span className="footer-spark" aria-hidden="true">✳</span>
+          </div>
+          <div className="footer-cta">
+            <div className="footer-cta-copy">
+              <span>CURIOUS ABOUT MY WORK?</span>
+              <h2>Take a closer look.</h2>
+              <p>Explore the projects I have been building.</p>
+            </div>
+            <a className="footer-cta-link" href="#projects">
+              Explore projects <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <div className="footer-main">
+            <div className="footer-intro">
+              <a className="footer-brand" href="#home">{profile.name}<span>.</span></a>
+              <p>Building thoughtful digital experiences with code and creativity.</p>
+            </div>
+            <div className="footer-explore">
+              <span className="footer-label">EXPLORE</span>
+              <div className="footer-links">
+                <a href="#about">About</a>
+                <a href="#skills">Skills</a>
+                <a href="#projects">Projects</a>
+                <a href="#experience">Experience</a>
+                <a href="#education">Education</a>
+              </div>
+            </div>
+            <a className="back-to-top" href="#home">
+              <span>Back to top</span><span className="back-arrow" aria-hidden="true">↑</span>
+            </a>
+          </div>
+          <div className="footer-bottom">
+            <span>© 2026 {profile.name}</span>
+            <span>Designed with care <i aria-hidden="true">♥</i> · Built with React</span>
+          </div>
+        </div>
+      </footer>
     </>
   );
 }
